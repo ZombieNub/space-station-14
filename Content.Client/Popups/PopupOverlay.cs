@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client.Viewport; // Starlight
 using Content.Shared.Examine;
 using Robust.Client.Graphics;
 using Robust.Client.Player;
@@ -104,7 +105,11 @@ public sealed partial class PopupOverlay : Overlay // Starlight
                     e => e == popup.InitialPos.EntityId || e == ourEntity))
                 continue;
 
-            var pos = Vector2.Transform(mapPos.Position, matrix);
+            // Starlight-start: a matrix cannot express the perspective of the first-person view.
+            var pos = args.ViewportControl is ScalingViewport { FirstPerson: not null }
+                ? args.ViewportControl.WorldToScreen(mapPos.Position)
+                : Vector2.Transform(mapPos.Position, matrix);
+            // Starlight-end
             _controller.DrawPopup(popup, worldHandle, pos, scale);
         }
     }

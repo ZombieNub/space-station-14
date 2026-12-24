@@ -170,6 +170,8 @@ ui-options-hud-theme-mpurp = M-Purp
 
 # Graphics
 ui-options-show-stains = Show clothing stains
+ui-options-first-person = First-person view
+ui-options-first-person-tooltip = Replaces the top-down view with a DOOM-style first-person one. Status icons and most screen effects are not shown.
 
 ui-options-footprint-visibility = Footprints:
 ui-options-footprint-visibility-all = All
@@ -274,3 +276,5 @@ ui-options-graphics-preset-custom = Custom
 
 ## Controls sections
 ui-options-function-sl-interact-with-other-hand = Interact with other hand
+ui-options-function-sl-toggle-first-person = Toggle first-person view
+ui-options-function-sl-first-person-free-cursor = Free/capture cursor in first person

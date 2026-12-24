@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Numerics;
+using Content.Client._Starlight.FirstPerson; // Starlight
 using Content.Client.Clickable;
 using Content.Client.UserInterface;
 using Content.Client.Viewport;
@@ -153,6 +154,30 @@ namespace Content.Client.Gameplay
             if (eye == null)
                 return Array.Empty<EntityUid>();
 
+            // Starlight-start: under the first-person crosshair, what is visible does not depend on the 2D position.
+            if (eye == _eyeManager.CurrentEye
+                && _entityManager.TrySystem(out FirstPersonSystem? firstPerson))
+            {
+                var aimed = new List<EntityUid>();
+                if (firstPerson.TryGetAimedEntities(coordinates, aimed, out var floor))
+                {
+                    if (floor != null)
+                    {
+                        aimed.AddRange(GetClickableEntities2D(floor.Value, eye, excludeFaded)
+                            .Where(uid => _entityManager.TryGetComponent(uid, out SpriteComponent? sprite)
+                                && sprite.DrawDepth < FirstPersonFloorOverlay.FloorDepth));
+                    }
+
+                    return aimed;
+                }
+            }
+
+            return GetClickableEntities2D(coordinates, eye, excludeFaded);
+        }
+
+        private IEnumerable<EntityUid> GetClickableEntities2D(MapCoordinates coordinates, IEye eye, bool excludeFaded)
+        {
+            // Starlight-end
             // Find all the entities intersecting our click
             var spriteTree = _entityManager.EntitySysManager.GetEntitySystem<SpriteTreeSystem>();
             var entities = spriteTree.QueryAabb(coordinates.MapId, Box2.CenteredAround(coordinates.Position, new Vector2(1, 1)));

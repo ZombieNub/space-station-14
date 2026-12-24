@@ -57,6 +57,10 @@ public sealed partial class EyeCursorOffsetSystem : EntitySystem
         if (_eyeManager.MainViewport is not ScalingViewport vp)
             return null;
 
+        // Starlight: the camera is the player's head.
+        if (vp.FirstPerson != null)
+            return null;
+
         var mousePos = _inputManager.MouseScreenPosition.Position; // TODO: If we ever get a right-aligned Separated HUD setting, this might need to be adjusted for that.
 
         var viewportSize = vp.PixelSize; // The size of the game viewport, including black bars - does not include the chatbox in Separated HUD view.

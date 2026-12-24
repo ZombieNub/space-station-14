@@ -44,6 +44,9 @@ namespace Content.Client.Input
             common.AddFunction(ContentKeyFunctions.InspectClientComponent);
             common.AddFunction(ContentKeyFunctions.ToggleRoundEndSummaryWindow);
 
+            common.AddFunction(CMKeyFunctions.SLToggleFirstPerson); // Starlight
+            common.AddFunction(CMKeyFunctions.SLFirstPersonFreeCursor); // Starlight
+
             // Not in engine, because engine cannot check for sanbox/admin status before starting placement.
             common.AddFunction(ContentKeyFunctions.EditorCopyObject);
 

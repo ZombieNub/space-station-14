@@ -1,0 +1,9 @@
+- type: shader
+  id: FirstPersonFloor
+  kind: source
+  path: "/Textures/_Starlight/Shaders/first_person_floor.swsl"
+
+- type: shader
+  id: FirstPersonStrip
+  kind: source
+  path: "/Textures/_Starlight/Shaders/first_person_strip.swsl"

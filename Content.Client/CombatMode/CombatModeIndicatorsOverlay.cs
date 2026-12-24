@@ -14,6 +14,7 @@ using SixLabors.ImageSharp.PixelFormats;
 using Robust.Shared.Graphics.RSI;
 using Content.Client.Weapons.Ranged.Systems;
 using Content.Client._Starlight.Computers.RemoteControl;
+using Content.Client._Starlight.FirstPerson;
 using Content.Client._Starlight.Weapons.Ranged;
 
 namespace Content.Client.CombatMode;
@@ -88,7 +89,7 @@ public sealed class CombatModeIndicatorsOverlay : Overlay
 
     protected override void Draw(in OverlayDrawArgs args)
     {
-        var mouseScreenPosition = _inputManager.MouseScreenPosition;
+        var mouseScreenPosition = _entMan.System<FirstPersonSystem>().GetCursor(); // Starlight
         var eye = _remoteControl.ControlledEye ?? _eye.CurrentEye; // Starlight
         var mousePosMap = _remoteControl.RemoteMousePosition ?? _eye.PixelToMap(mouseScreenPosition); // Starlight
         if (mousePosMap.MapId != args.MapId)

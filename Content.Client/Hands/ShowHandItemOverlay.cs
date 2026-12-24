@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Client.Hands.Systems;
 using Content.Shared.CCVar;
 using Content.Client.CombatMode;
+using Content.Client._Starlight.FirstPerson;
 using Content.Shared._Starlight.CCVar;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
@@ -76,7 +77,7 @@ namespace Content.Client.Hands
 
         protected override void Draw(in OverlayDrawArgs args)
         {
-            var mousePos = _inputManager.MouseScreenPosition;
+            var mousePos = _entMan.System<FirstPersonSystem>().GetCursor(); // Starlight
 
             // Offscreen
             if (mousePos.Window == WindowId.Invalid)

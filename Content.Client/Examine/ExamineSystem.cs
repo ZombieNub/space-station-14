@@ -1,3 +1,4 @@
+using Content.Client._Starlight.FirstPerson; // Starlight
 using System.Linq;
 using System.Numerics;
 using System.Threading;
@@ -33,6 +34,7 @@ namespace Content.Client.Examine
         [Dependency] private IEyeManager _eyeManager = default!;
         [Dependency] private VerbSystem _verbSystem = default!;
         [Dependency] private SpriteSystem _sprite = default!;
+        [Dependency] private FirstPersonSystem _firstPerson = default!; // Starlight
 
         private List<Verb> _verbList = new();
 
@@ -117,7 +119,8 @@ namespace Content.Client.Examine
 
             // Starlight start
             if (examinerComp.CheckInRangeUnOccluded
-                && _remoteControl.ControlledEntity != examiner)
+                && _remoteControl.ControlledEntity != examiner
+                && !_firstPerson.Active) // There, every pixel maps to the same position.
             {
                 // TODO fix this. This should be using the examiner's eye component, not eye manager.
                 var b = _eyeManager.GetWorldViewbounds();
@@ -230,7 +233,7 @@ namespace Content.Client.Examine
 
             const float minWidth = 300;
 
-            var targetPopupRoot = popupContainer ?? uiRoot?.ModalRoot ?? _userInterfaceManager.ModalRoot; // Starlight
+            var targetPopupRoot = popupContainer ?? uiRoot?.ModalRoot ?? _firstPerson.TooltipRoot ?? _userInterfaceManager.ModalRoot; // Starlight
             if (openAtOldTooltip && oldTooltipPos != null && oldTooltipParent == targetPopupRoot) // Starlight
             {
                 _popupPos = oldTooltipPos.Value;
@@ -247,7 +250,7 @@ namespace Content.Client.Examine
             // Starlight - end
             else if (centeredOnCursor)
             {
-                _popupPos = _userInterfaceManager.MousePositionScaled;
+                _popupPos = _userInterfaceManager.ScreenToUIPosition(_firstPerson.GetCursor()); // Starlight
             }
             else
             {
@@ -532,7 +535,7 @@ namespace Content.Client.Examine
             RaiseLocalEvent(entity, new ClientExaminedEvent(entity, playerEnt.Value));
         }
 
-        private void CloseTooltip()
+        public void CloseTooltip() // Starlight: public
         {
             if (_examineTooltipOpen != null)
             {

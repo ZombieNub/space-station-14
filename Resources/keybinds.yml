@@ -663,6 +663,12 @@ binds:
 - function: LatchStruggle
   type: State
   key: Space
+- function: SLToggleFirstPerson
+  type: State
+  key: F12
+- function: SLFirstPersonFreeCursor
+  type: State
+  key: M
 - function: HotbarRemove
   type: State
   key: MouseRight

@@ -125,6 +125,14 @@ namespace Content.Client.Viewport
             if (args.Handled)
                 return;
 
+            // Starlight-start
+            if (FirstPerson is { } firstPerson && firstPerson.TryRecapture(args.Function))
+            {
+                args.Handle();
+                return;
+            }
+            // Starlight-end
+
             _inputManager.ViewportKeyEvent(this, args);
         }
 
@@ -143,6 +151,14 @@ namespace Content.Client.Viewport
             EnsureViewportCreated();
 
             DebugTools.AssertNotNull(_viewport);
+
+            // Starlight-start
+            if (FirstPerson is { } firstPerson && _queuedScreenshots.Count == 0)
+            {
+                DrawFirstPerson(handle, firstPerson);
+                return;
+            }
+            // Starlight-end
 
             _viewport!.Render();
 
@@ -269,6 +285,10 @@ namespace Content.Client.Viewport
             if (_eye == null)
                 return default;
 
+            // Starlight
+            if (FirstPerson is { } firstPerson)
+                return firstPerson.GetAimPoint();
+
             EnsureViewportCreated();
 
             Matrix3x2.Invert(GetLocalToScreenMatrix(), out var matrix);
@@ -282,6 +302,10 @@ namespace Content.Client.Viewport
         {
             if (_eye == null)
                 return default;
+
+            // Starlight
+            if (FirstPerson is { } firstPerson)
+                return firstPerson.GetAimPoint();
 
             EnsureViewportCreated();
 
@@ -298,6 +322,10 @@ namespace Content.Client.Viewport
         {
             if (_eye == null)
                 return default;
+
+            // Starlight
+            if (FirstPerson is { } firstPerson)
+                return firstPerson.WorldToViewport(map, PixelSize) + GlobalPixelPosition;
 
             EnsureViewportCreated();
 

@@ -1,4 +1,5 @@
 ﻿using System.Numerics;
+using Content.Client.Viewport; // Starlight
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface;
@@ -75,7 +76,11 @@ public sealed class MapTextOverlay : Overlay
             if (mapText.CachedFont == null)
                 continue;
 
-            var pos = Vector2.Transform(mapPos.Position, matrix) + mapText.Offset;
+            // Starlight-start: a matrix cannot express the perspective of the first-person view.
+            var pos = args.ViewportControl is ScalingViewport { FirstPerson: not null }
+                ? args.ViewportControl.WorldToScreen(mapPos.Position)
+                : Vector2.Transform(mapPos.Position, matrix) + mapText.Offset;
+            // Starlight-end
             var dimensions = handle.GetDimensions(mapText.CachedFont, mapText.CachedText, scale);
             handle.DrawString(mapText.CachedFont, pos - dimensions / 2f, mapText.CachedText, scale, mapText.Color);
         }

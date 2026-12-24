@@ -1,0 +1,68 @@
+light_mode unshaded;
+
+// Floor, ceiling and sky of the first-person renderer. TEXTURE is the lit top-down picture of the floor, centered on
+// the camera with north up.
+
+uniform sampler2D LIGHT_TEXTURE;
+// Red: there is a floor here. Green: there is a ceiling here.
+uniform sampler2D MASK_TEXTURE;
+
+uniform highp vec2 size;
+uniform highp float focal;
+uniform highp float slope;
+uniform highp float eyeHeight;
+uniform highp vec2 forward;
+uniform highp vec2 right;
+// Same as above but relative to the grid, so that ceiling panels line up with tiles.
+uniform highp vec2 gridPosition;
+uniform highp vec2 gridForward;
+uniform highp vec2 gridRight;
+// Size in tiles of the captured area.
+uniform highp float range;
+uniform highp float viewDistance;
+uniform highp float lighting;
+uniform highp vec3 sky;
+
+highp float hash(highp vec2 p)
+{
+    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+highp vec3 skyColor(highp vec2 dir, highp float rise)
+{
+    highp vec2 cell = vec2(atan(dir.y, dir.x) * 60.0, rise * 60.0);
+    highp vec2 id = floor(cell);
+    highp float star = step(0.985, hash(id)) * (1.0 - smoothstep(0.05, 0.25, length(fract(cell) - 0.5)));
+    return sky + vec3(star * (0.3 + 0.7 * hash(id + 7.0)));
+}
+
+void fragment()
+{
+    highp float lateral = (UV2.x - 0.5) * size.x / focal;
+    highp float rise = (UV2.y - 0.5) * size.y / focal + slope;
+    highp vec2 dir = forward + right * lateral;
+    highp vec3 background = skyColor(dir, rise);
+
+    // The horizon itself is infinitely far away.
+    highp float depth = (rise < 0.0 ? eyeHeight : 1.0 - eyeHeight) / max(abs(rise), 0.0001);
+    highp vec2 uv = dir * depth / range + 0.5;
+    highp vec2 clamped = clamp(uv, 0.002, 0.998);
+    highp vec4 mask = texture2D(MASK_TEXTURE, clamped);
+    highp float shade = clamp(1.15 - depth / viewDistance, 0.0, 1.0);
+
+    highp vec3 col;
+    if (rise < 0.0)
+    {
+        col = mask.r > 0.5 ? zTextureSpec(TEXTURE, clamped).rgb * shade : background;
+    }
+    else
+    {
+        highp vec2 tile = fract(gridPosition + (gridForward + gridRight * lateral) * depth);
+        highp vec2 edge = min(tile, 1.0 - tile);
+        highp float seam = smoothstep(0.0, 0.05, min(edge.x, edge.y));
+        highp vec3 light = mix(vec3(1.0), texture2D(LIGHT_TEXTURE, clamped).rgb, lighting);
+        col = mask.g > 0.5 ? vec3(0.13, 0.14, 0.16) * mix(0.45, 1.0, seam) * light * shade : background;
+    }
+
+    COLOR = vec4(col, 1.0);
+}

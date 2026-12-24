@@ -4,6 +4,7 @@ using Content.Client.CombatMode;
 using Content.Client.Examine;
 using Content.Client.Gameplay;
 using Content.Client._Starlight.Computers.RemoteControl;
+using Content.Client._Starlight.FirstPerson; // Starlight
 using Content.Client.Verbs;
 using Content.Client.Verbs.UI;
 using Content.Shared.CCVar;
@@ -49,6 +50,7 @@ namespace Content.Client.ContextMenu.UI
         [Dependency] private IEyeManager _eyeManager = default!;
         #region Starlight
         [UISystemDependency] private readonly RemoteControlInterface _remoteControl = default!; // Starlight
+        [UISystemDependency] private readonly FirstPersonSystem _firstPerson = default!;
         #endregion
         [Dependency] private ContextMenuUIController _context = default!;
         [Dependency] private VerbMenuUIController _verb = default!;
@@ -224,7 +226,7 @@ namespace Content.Client.ContextMenu.UI
             var coords = _xform.ToMapCoordinates(args.Coordinates);
 
             if (_verbSystem.TryGetEntityMenuEntities(coords, out var entities))
-                OpenRootMenu(entities);
+                OpenRootMenu(entities, screenCoordinates: _firstPerson.GetCursor()); // Starlight
 
             return true;
         }

@@ -34,6 +34,7 @@
                         <CheckBox Name="HolesCheckBox" Text="{Loc 'ui-options-holes'}" ToolTip="{Loc 'ui-options-holes-tooltip'}" />
                         <CheckBox Name="SparksCheckBox" Text="{Loc 'ui-options-sparks'}" ToolTip="{Loc 'ui-options-sparks-tooltip'}" />
                         <CheckBox Name="HitscanPredictionCheckBox" Text="{Loc 'ui-options-hitscan-prediction'}" ToolTip="{Loc 'ui-options-hitscan-prediction-tooltip'}" />
+                        <CheckBox Name="FirstPersonCheckBox" Text="{Loc 'ui-options-first-person'}" ToolTip="{Loc 'ui-options-first-person-tooltip'}" />
                         <CheckBox Name="ClothingStainsCheckBox" Text="{Loc 'ui-options-show-stains'}" />
 					    <!-- Starlight-end -->
                     </BoxContainer>

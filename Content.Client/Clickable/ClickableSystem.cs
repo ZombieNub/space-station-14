@@ -83,6 +83,38 @@ public sealed partial class ClickableSystem : EntitySystem
         var entityXform = Matrix3Helpers.CreateInverseTransform(spritePos, sprite.NoRotation ? -eye.Rotation : spriteRot - cardinalSnapping);
         var localPos = Vector2.Transform(Vector2.Transform(worldPos, entityXform), invSpriteMatrix);
 
+        // Starlight-start
+        if (CheckLocalClick((entity.Owner, entity.Comp1, sprite), localPos, relativeRotation))
+            return true;
+
+        drawDepth = default;
+        renderOrder = default;
+        bottom = default;
+        return false;
+    }
+
+    /// <summary>
+    /// Checks a click on a sprite that is drawn upright, as in the first-person view.
+    /// </summary>
+    /// <param name="position">Position relative to the center of the entity, in tiles, with Y pointing up on screen.</param>
+    /// <param name="angle">The angle the sprite is drawn at.</param>
+    public bool CheckUprightClick(Entity<ClickableComponent, SpriteComponent> entity, Vector2 position, Angle angle)
+    {
+        var sprite = entity.Comp2;
+        angle = angle.Reduced().FlipPositive();
+        var snapping = sprite.SnapCardinals ? angle.GetCardinalDir().ToAngle() : Angle.Zero;
+        var drawn = sprite.NoRotation ? Angle.Zero : angle - snapping;
+
+        Matrix3x2.Invert(sprite.LocalMatrix, out var invSpriteMatrix);
+        var localPos = Vector2.Transform((-drawn).RotateVec(position), invSpriteMatrix);
+        return CheckLocalClick(entity, localPos, angle);
+    }
+
+    private bool CheckLocalClick(Entity<ClickableComponent, SpriteComponent> entity, Vector2 localPos, Angle relativeRotation)
+    {
+        var sprite = entity.Comp2;
+        // Starlight-end
+
         // Check explicitly defined click-able bounds
         if (CheckDirBound((entity.Owner, entity.Comp1, entity.Comp2), relativeRotation, localPos))
             return true;
@@ -129,10 +161,7 @@ public sealed partial class ClickableSystem : EntitySystem
                 return true;
         }
 
-        drawDepth = default;
-        renderOrder = default;
-        bottom = default;
-        return false;
+        return false; // Starlight-edit
     }
 
     public bool CheckDirBound(Entity<ClickableComponent, SpriteComponent> entity, Angle relativeRotation, Vector2 localPos)

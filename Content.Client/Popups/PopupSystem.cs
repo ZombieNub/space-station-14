@@ -1,3 +1,4 @@
+using Content.Client._Starlight.FirstPerson; // Starlight
 using System.Linq;
 using Content.Shared.Examine;
 using Content.Shared.GameTicking;
@@ -29,6 +30,7 @@ namespace Content.Client.Popups
         [Dependency] private IReplayRecordingManager _replayRecording = default!;
         [Dependency] private ExamineSystemShared _examine = default!;
         [Dependency] private SharedTransformSystem _transform = default!;
+        [Dependency] private FirstPersonSystem _firstPerson = default!; // Starlight
 
         public IReadOnlyCollection<WorldPopupLabel> WorldLabels => _aliveWorldLabels.Values;
         public IReadOnlyCollection<CursorPopupLabel> CursorLabels => _aliveCursorLabels.Values;
@@ -143,7 +145,7 @@ namespace Content.Client.Popups
                 return;
             }
 
-            var label = new CursorPopupLabel(_inputManager.MouseScreenPosition)
+            var label = new CursorPopupLabel(_firstPerson.GetCursor()) // Starlight
             {
                 Text = message,
                 Type = type,
